@@ -766,6 +766,62 @@ body.page-light {
     .vertical-divider {
         display: none;
     }
+
+        /* Image container becomes a wrapping flex row: image full-width,
+       social buttons flow horizontally beneath it. */
+    .profile-image-box {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0;
+        overflow: visible;   /* don't clip the buttons below the image */
+    }
+
+    /* Disable desktop image hover (scale + grayscale) */
+    .profile-image-box:hover .profile-img {
+        transform: none;
+        filter: none;
+    }
+
+    /* Image occupies its own full-width row */
+    .profile-img {
+        flex: 0 0 100%;
+    }
+
+    /* Social button: permanently visible, no hover reveal.
+       Base .linkedin-overlay styles (40×40 white circle, blue icon,
+       shadow) are inherited unchanged, so it looks identical to the
+       desktop hover state. */
+    .linkedin-overlay {
+        position: static;
+        opacity: 1;
+        transform: none;
+    }
+
+    /* Neutralize hover states so a tap doesn't leave it inverted */
+    .linkedin-overlay:hover,
+    .profile-image-box:hover .linkedin-overlay {
+        opacity: 1;
+        transform: none;
+        background-color: var(--text-white);
+        color: #0077b5;
+    }
+
+    /* Subtle separator between the social buttons and the founder's name.
+       Gradient matches the site's existing divider language
+       (.vertical-divider, .service-title::after). */
+    .founder-name::before {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 1px;
+        margin: 18px 0 14px;
+        background: linear-gradient(to right,
+                    transparent 0%,
+                    #d1d1d1 50%,
+                    transparent 100%);
+    }
 }
 
 /* ==========================================================================
