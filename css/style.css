@@ -959,6 +959,20 @@ body.page-light {
     .why-bia-list-card {
         padding: 32px 24px;
     }
+
+    /* The padding shorthand above resets padding-left to 24px,
+       overriding .intro-opt's 90px and putting the decorative
+       quote mark on top of the drop cap. Restore a narrower
+       left gutter for mobile and scale the mark to fit it. */
+    .why-bia-intro-card.intro-opt {
+        padding-left: 72px;
+    }
+
+    .intro-opt::before {
+        top: 8px;
+        left: 12px;
+        font-size: 60px;
+    }
 }
 
 /* ==========================================================================
