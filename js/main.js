@@ -409,3 +409,56 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+/* ==========================================================================
+   Services / Subject Matter Expertise: Mobile Tap-to-Reveal Cards
+   ========================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+    const serviceItems = Array.from(document.querySelectorAll('.service-item'));
+    if (!serviceItems.length) return;
+
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
+    const isMobile = () => mobileQuery.matches;
+
+    const closeAll = (except = null) => {
+        serviceItems.forEach(item => {
+            if (item === except) return;
+            item.classList.remove('is-revealed');
+        });
+    };
+
+    serviceItems.forEach(item => {
+        // Listener sits on the whole card, so tapping the image, the
+        // title area, or the hint all toggle the same reveal state.
+        item.addEventListener('click', () => {
+            if (!isMobile()) return;
+
+            const willOpen = !item.classList.contains('is-revealed');
+
+            // Single-open behaviour
+            closeAll(item);
+            item.classList.toggle('is-revealed', willOpen);
+
+            if (willOpen) {
+                const desc = item.querySelector('.service-desc');
+                if (desc) desc.scrollTop = 0;
+            }
+        });
+    });
+
+    // Tapping anywhere outside a card closes the open one
+    document.addEventListener('click', (e) => {
+        if (!isMobile()) return;
+        if (!e.target.closest('.service-item')) closeAll();
+    });
+
+    // Leaving mobile clears any mobile-only open state
+    const handleBreakpoint = (event) => {
+        if (!event.matches) closeAll();
+    };
+    if (typeof mobileQuery.addEventListener === 'function') {
+        mobileQuery.addEventListener('change', handleBreakpoint);
+    } else if (typeof mobileQuery.addListener === 'function') {
+        mobileQuery.addListener(handleBreakpoint);
+    }
+});
