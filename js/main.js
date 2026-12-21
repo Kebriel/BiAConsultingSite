@@ -11,17 +11,121 @@ class SiteHeader extends HTMLElement {
 }
 customElements.define('site-header', SiteHeader);
 
+/* ==========================================================================
+   Header Navigation (desktop hover menus + mobile dropdown panel)
+   ========================================================================== */
+
+const MOBILE_NAV_QUERY = '(max-width: 900px)';
+const isMobileNav = () => window.matchMedia(MOBILE_NAV_QUERY).matches;
+
 function initHeaderNavigation() {
-    const dropdownNavItems = document.querySelectorAll('.nav-item');
-    dropdownNavItems.forEach(item => {
+    const header = document.querySelector('header');
+    if (!header) return;
+
+    const menuToggle = header.querySelector('.menu-toggle');
+    const nav = header.querySelector('nav');
+    const navItems = Array.from(header.querySelectorAll('.nav-item'));
+
+    const closeSubmenus = () => {
+        navItems.forEach(item => {
+            item.classList.remove('open');
+            const link = item.querySelector('.nav-link');
+            if (link) link.setAttribute('aria-expanded', 'false');
+        });
+    };
+
+    const closeMobileMenu = () => {
+        header.classList.remove('nav-open');
+        if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+        closeSubmenus();
+    };
+
+    /* ----------------------------------------------------------------------
+       Top-level nav links
+       - Placeholder links (href="#") never navigate
+       - On mobile, a link that owns a dropdown toggles it (accordion)
+       ---------------------------------------------------------------------- */
+    navItems.forEach(item => {
         const mainLink = item.querySelector('.nav-link');
-        if(mainLink && item.querySelector('.dropdown-menu')) {
-            mainLink.addEventListener('click', (e) => { e.preventDefault(); });
-        }
+        const dropdown = item.querySelector('.dropdown-menu');
+        if (!mainLink) return;
+
+        mainLink.addEventListener('click', (e) => {
+            const href = mainLink.getAttribute('href') || '#';
+            const isPlaceholder = href === '#';
+
+            // Mobile: toggle the submenu instead of navigating
+            if (dropdown && isMobileNav()) {
+                e.preventDefault();
+
+                const willOpen = !item.classList.contains('open');
+
+                // Accordion behaviour: only one submenu open at a time
+                navItems.forEach(other => {
+                    if (other === item) return;
+                    other.classList.remove('open');
+                    const otherLink = other.querySelector('.nav-link');
+                    if (otherLink) otherLink.setAttribute('aria-expanded', 'false');
+                });
+
+                item.classList.toggle('open', willOpen);
+                mainLink.setAttribute('aria-expanded', String(willOpen));
+                return;
+            }
+
+            // Desktop: just block placeholder links (dropdowns open on hover)
+            if (isPlaceholder) e.preventDefault();
+        });
     });
+
     document.querySelectorAll('a[href="#"]').forEach(link => {
         link.addEventListener('click', function(e) { e.preventDefault(); });
     });
+
+    /* ----------------------------------------------------------------------
+       Hamburger toggle
+       ---------------------------------------------------------------------- */
+    if (menuToggle && nav) {
+        menuToggle.addEventListener('click', () => {
+            const isOpen = header.classList.toggle('nav-open');
+            menuToggle.setAttribute('aria-expanded', String(isOpen));
+            if (!isOpen) closeSubmenus();
+        });
+
+        // Following a real link closes the panel
+        nav.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (!link) return;
+            const href = link.getAttribute('href');
+            if (href && href !== '#' && isMobileNav()) {
+                closeMobileMenu();
+            }
+        });
+
+        // Tapping outside the header closes the panel
+        document.addEventListener('click', (e) => {
+            if (!header.classList.contains('nav-open')) return;
+            if (!header.contains(e.target)) closeMobileMenu();
+        });
+
+        // Escape closes the panel
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && header.classList.contains('nav-open')) {
+                closeMobileMenu();
+            }
+        });
+
+        // Going back to desktop resets every mobile-only state
+        const mq = window.matchMedia(MOBILE_NAV_QUERY);
+        const onBreakpointChange = (event) => {
+            if (!event.matches) closeMobileMenu();
+        };
+        if (typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', onBreakpointChange);
+        } else if (typeof mq.addListener === 'function') {
+            mq.addListener(onBreakpointChange);
+        }
+    }
 }
 
 /* ==========================================================================

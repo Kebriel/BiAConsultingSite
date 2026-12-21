@@ -3,7 +3,15 @@
             <img src="img/logo-white.png" alt="BiA Consulting" class="logo-img">
         </a>
 
-        <nav>
+        <!-- Mobile-only hamburger (hidden on desktop via CSS) -->
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation menu"
+                aria-expanded="false" aria-controls="primary-navigation">
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+        </button>
+
+        <nav id="primary-navigation">
             <ul class="nav-links">
                 <li class="nav-item">
                     <a href="#" class="nav-link">About <span class="caret">▼</span></a>
@@ -30,6 +38,9 @@
                     <a href="contact.html" class="nav-link">Contact</a>
                 </li>
             </ul>
+
+            <!-- Mobile-only CTA: sits at the bottom of the dropdown panel -->
+            <a href="contact.html" class="cta-button mobile-cta">Plan Your Next Move</a>
         </nav>
 
         <div class="spacer"></div>
